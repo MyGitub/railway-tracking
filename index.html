@@ -1,0 +1,2114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>铁路拼箱运踪管理系统 | 交互原型</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0a1628;
+            --secondary: #1e3a5f;
+            --accent: #00d4aa;
+            --accent-hover: #00b894;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --info: #3498db;
+            --purple: #9b59b6;
+            --pink: #e84393;
+            --orange: #e67e22;
+            --bg-dark: #0d1b2a;
+            --bg-card: #1b263b;
+            --bg-hover: #243447;
+            --text-primary: #e0e1dd;
+            --text-secondary: #778da9;
+            --border: #2d3748;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+            --glow: 0 0 20px rgba(0, 212, 170, 0.3);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 212, 170, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 212, 170, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+            padding: 30px;
+            background: linear-gradient(135deg, var(--bg-card) 0%, var(--primary) 100%);
+            border-radius: 16px;
+            border: 1px solid var(--border);
+        }
+
+        .header h1 {
+            font-size: 36px;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 10px;
+            text-shadow: 0 0 30px rgba(0, 212, 170, 0.5);
+        }
+
+        .header p {
+            font-size: 16px;
+            color: var(--text-secondary);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 40px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            padding: 15px 30px;
+            background: var(--bg-card);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tab:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .tab.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: var(--primary);
+            box-shadow: var(--glow);
+        }
+
+        .content-section {
+            display: none;
+        }
+
+        .content-section.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-title {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border: 1px solid var(--border);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: var(--primary);
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+            box-shadow: var(--glow);
+        }
+
+        .btn-secondary {
+            background: var(--secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-hover);
+            border-color: var(--accent);
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: var(--primary);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-info {
+            background: var(--info);
+            color: white;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 12px 16px;
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 14px;
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(0, 212, 170, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .info-item {
+            background: var(--bg-dark);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+        }
+
+        .info-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .info-value {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .tag-success {
+            background: rgba(0, 212, 170, 0.2);
+            color: var(--accent);
+        }
+
+        .tag-warning {
+            background: rgba(243, 156, 18, 0.2);
+            color: var(--warning);
+        }
+
+        .tag-danger {
+            background: rgba(231, 76, 60, 0.2);
+            color: var(--danger);
+        }
+
+        .tag-info {
+            background: rgba(52, 152, 219, 0.2);
+            color: var(--info);
+        }
+
+        .tag-purple {
+            background: rgba(155, 89, 182, 0.2);
+            color: var(--purple);
+        }
+
+        .tag-orange {
+            background: rgba(230, 126, 34, 0.2);
+            color: var(--orange);
+        }
+
+        .tag-pink {
+            background: rgba(232, 67, 147, 0.2);
+            color: var(--pink);
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 14px 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            background: var(--bg-dark);
+            font-weight: 600;
+            color: var(--accent);
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+
+        tr:hover {
+            background: var(--bg-hover);
+        }
+
+        .checkbox {
+            width: 18px;
+            height: 18px;
+            border: 2px solid var(--border);
+            border-radius: 4px;
+            cursor: pointer;
+            appearance: none;
+            position: relative;
+        }
+
+        .checkbox:checked {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .checkbox:checked::after {
+            content: '✓';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: var(--primary);
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        /* 时间轴样式 */
+        .timeline {
+            position: relative;
+            padding-left: 40px;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 15px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(180deg, var(--accent) 0%, var(--secondary) 100%);
+        }
+
+        .timeline-item {
+            position: relative;
+            padding: 20px;
+            margin-bottom: 20px;
+            background: var(--bg-dark);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            transition: all 0.3s ease;
+        }
+
+        .timeline-item:hover {
+            border-color: var(--accent);
+            transform: translateX(5px);
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -33px;
+            top: 24px;
+            width: 14px;
+            height: 14px;
+            background: var(--accent);
+            border-radius: 50%;
+            border: 3px solid var(--bg-card);
+        }
+
+        .timeline-item.completed::before {
+            background: var(--accent);
+        }
+
+        .timeline-item.pending::before {
+            background: var(--text-secondary);
+        }
+
+        .timeline-item.active::before {
+            background: var(--warning);
+            box-shadow: 0 0 10px var(--warning);
+        }
+
+        .timeline-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .timeline-title {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .timeline-time {
+            font-size: 13px;
+            color: var(--text-secondary);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .timeline-content {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .timeline-location {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 8px;
+            font-size: 13px;
+            color: var(--info);
+        }
+
+        /* 进度条 */
+        .progress-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 30px 0;
+            padding: 20px;
+            background: var(--bg-dark);
+            border-radius: 12px;
+        }
+
+        .progress-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+            position: relative;
+        }
+
+        .progress-step:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            top: 20px;
+            right: -50%;
+            width: 100%;
+            height: 2px;
+            background: var(--border);
+            z-index: 0;
+        }
+
+        .progress-step.completed:not(:last-child)::after {
+            background: var(--accent);
+        }
+
+        .progress-dot {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--bg-card);
+            border: 2px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            z-index: 1;
+            transition: all 0.3s ease;
+        }
+
+        .progress-step.completed .progress-dot {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: var(--primary);
+        }
+
+        .progress-step.active .progress-dot {
+            background: var(--warning);
+            border-color: var(--warning);
+            color: var(--primary);
+            box-shadow: 0 0 15px var(--warning);
+        }
+
+        .progress-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            text-align: center;
+        }
+
+        .progress-step.completed .progress-label {
+            color: var(--accent);
+        }
+
+        .progress-step.active .progress-label {
+            color: var(--warning);
+            font-weight: 600;
+        }
+
+        /* 地图路线 */
+        .route-map {
+            background: var(--bg-dark);
+            border-radius: 12px;
+            padding: 30px;
+            margin: 20px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .route-line {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+        }
+
+        .route-line::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 10%;
+            right: 10%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent) 0%, var(--info) 50%, var(--purple) 100%);
+            transform: translateY(-50%);
+        }
+
+        .route-point {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            z-index: 1;
+        }
+
+        .route-dot {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--bg-card);
+            border: 3px solid var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .route-city {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .route-status {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        /* 搜索栏 */
+        .search-bar {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        /* 模态框 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 30px;
+            max-width: 800px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            border: 1px solid var(--border);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 24px;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .modal-close:hover {
+            color: var(--danger);
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        /* 邮件预览 */
+        .email-preview {
+            background: white;
+            color: #333;
+            border-radius: 8px;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+        }
+
+        .email-header {
+            border-bottom: 1px solid #eee;
+            padding-bottom: 15px;
+            margin-bottom: 15px;
+        }
+
+        .email-subject {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .email-meta {
+            font-size: 13px;
+            color: #666;
+        }
+
+        .email-body {
+            line-height: 1.8;
+            font-size: 14px;
+        }
+
+        /* 统计卡片 */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid var(--border);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent);
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        /* 操作按钮组 */
+        .action-btns {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            padding: 8px 16px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.3s ease;
+        }
+
+        .action-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        @media (max-width: 768px) {
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .tab {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .progress-bar {
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            .progress-step:not(:last-child)::after {
+                display: none;
+            }
+
+            .route-line {
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            .route-line::before {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚂 铁路拼箱运踪管理系统</h1>
+            <p>Railway LCL Tracking Management System | 交互原型</p>
+        </div>
+
+
+
+        <!-- 柜子列表 -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <span>📋</span>
+                        <span>柜子列表</span>
+                    </div>
+                    <div class="search-bar">
+                        <input type="text" class="form-input search-input" placeholder="搜索柜号、订单号...">
+                        <select class="form-select" style="width: 120px;">
+                            <option>全部类型</option>
+                            <option>自拼</option>
+                            <option>合拼</option>
+                            <option>外配</option>
+                        </select>
+                        <button class="btn btn-primary">🔍 查询</button>
+                    </div>
+                </div>
+                
+                <div class="table-container" style="margin-top: 20px;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>运营类型</th>
+                                <th>柜号</th>
+                                <th>订单号</th>
+                                <th>目的站</th>
+                                <th>出发日期</th>
+                                <th>已维护运踪数</th>
+                                <th>待发送运踪数</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="tag tag-success">自拼</span></td>
+                                <td><strong>CICU2943611</strong></td>
+                                <td>SO202401001, SO202401002...</td>
+                                <td>BELYI RAST</td>
+                                <td>2026-02-02</td>
+                                <td>0</td>
+                                <td>0</td>
+                                <td>
+                                    <div style="display: flex; flex-direction: column; gap: 8px;">
+                                        <div style="display: flex; gap: 8px;">
+                                            <button class="action-btn" onclick="openModal('maintain-tracking-modal')">📝 运踪维护</button>
+                                            <button class="action-btn" style="opacity: 0.5; cursor: not-allowed;" title="请先维护运踪">📤 运踪发送</button>
+                                            <button class="action-btn" onclick="openModal('send-record-modal')">📜 发送记录</button>
+                                        </div>
+                                        <div style="display: flex; gap: 8px;">
+                                            <button class="action-btn" style="background: var(--info);" onclick="openModal('add-order-modal')">➕ 添加订单</button>
+                                            <button class="action-btn" style="background: #e67e22;" onclick="openModal('remove-order-modal')">➖ 移除订单</button>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><span class="tag tag-success">自拼</span></td>
+                                <td><strong>HNKU6346199</strong></td>
+                                <td>SO202401015, SO202401016...</td>
+                                <td>BELYI RAST</td>
+                                <td>2026-02-13</td>
+                                <td>3</td>
+                                <td>1</td>
+                                <td>
+                                    <div style="display: flex; flex-direction: column; gap: 8px;">
+                                        <div style="display: flex; gap: 8px;">
+                                            <button class="action-btn" onclick="openModal('maintain-tracking-modal')">📝 运踪维护</button>
+                                            <button class="action-btn" onclick="openModal('send-tracking-modal')">📤 运踪发送</button>
+                                            <button class="action-btn" onclick="openModal('send-record-modal')">📜 发送记录</button>
+                                        </div>
+                                        <div style="display: flex; gap: 8px;">
+                                            <button class="action-btn" style="background: var(--info);" onclick="openModal('add-order-modal')">➕ 添加订单</button>
+                                            <button class="action-btn" style="background: #e67e22;" onclick="openModal('remove-order-modal')">➖ 移除订单</button>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><span class="tag tag-success">自拼</span></td>
+                                <td><strong>HNKU6335595</strong></td>
+                                <td>SO202401003, SO202401004...</td>
+                                <td>BELYI RAST</td>
+                                <td>2026-02-13</td>
+                                <td>2</td>
+                                <td>0</td>
+                                <td>
+                                    <div style="display: flex; flex-direction: column; gap: 8px;">
+                                        <div style="display: flex; gap: 8px;">
+                                            <button class="action-btn" onclick="openModal('maintain-tracking-modal')">📝 运踪维护</button>
+                                            <button class="action-btn" onclick="openModal('send-tracking-modal')">📤 运踪发送</button>
+                                            <button class="action-btn" onclick="openModal('send-record-modal')">📜 发送记录</button>
+                                        </div>
+                                        <div style="display: flex; gap: 8px;">
+                                            <button class="action-btn" style="background: var(--info);" onclick="openModal('add-order-modal')">➕ 添加订单</button>
+                                            <button class="action-btn" style="background: #e67e22;" onclick="openModal('remove-order-modal')">➖ 移除订单</button>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><span class="tag tag-purple">合拼</span></td>
+                                <td><strong>MSKU9876543</strong></td>
+                                <td>SO202401100, SO202401102...</td>
+                                <td>BELYI RAST</td>
+                                <td>2026-02-10</td>
+                                <td>1</td>
+                                <td>0</td>
+                                <td>
+                                    <div style="display: flex; gap: 8px;">
+                                        <button class="action-btn" onclick="openModal('maintain-tracking-modal')">📝 运踪维护</button>
+                                        <button class="action-btn" onclick="openModal('send-tracking-modal')">📤 运踪发送</button>
+                                        <button class="action-btn" onclick="openModal('send-record-modal')">📜 发送记录</button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><span class="tag tag-info">外配</span></td>
+                                <td><strong>-</strong></td>
+                                <td>SO202401101</td>
+                                <td>BELYI RAST</td>
+                                <td>2026-02-15</td>
+                                <td>2</td>
+                                <td>1</td>
+                                <td>
+                                    <div style="display: flex; flex-direction: column; gap: 8px;">
+                                        <div style="display: flex; gap: 8px;">
+                                            <button class="action-btn" onclick="openModal('maintain-tracking-modal')">📝 运踪维护</button>
+                                            <button class="action-btn" onclick="openModal('send-tracking-modal')">📤 运踪发送</button>
+                                            <button class="action-btn" onclick="openModal('send-record-modal')">📜 发送记录</button>
+                                        </div>
+                                        <div style="display: flex; gap: 8px;">
+                                            <button class="action-btn" style="background: var(--info);" onclick="openModal('add-order-modal')">➕ 添加订单</button>
+                                            <button class="action-btn" style="background: #e67e22;" onclick="openModal('remove-order-modal')">➖ 移除订单</button>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- 添加运踪节点模态框 -->
+    <div id="add-tracking-modal" class="modal">
+        <div class="modal-content" style="max-width: 900px;">
+            <div class="modal-header">
+                <div class="modal-title">➕ 添加运踪</div>
+                <button class="modal-close" onclick="closeModal('add-tracking-modal')">&times;</button>
+            </div>
+            
+            <!-- 录入方式切换 -->
+            <div style="margin-bottom: 25px; padding: 15px; background: var(--bg-dark); border-radius: 10px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <label style="font-size: 14px; color: var(--text-secondary);">选择录入方式（二选一）：</label>
+                    <span style="font-size: 12px; color: var(--danger);">⚠️ 同一个订单只能选择一种方式</span>
+                </div>
+                <div style="display: flex; gap: 20px;">
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 10px 20px; background: var(--bg-card); border-radius: 8px; border: 2px solid var(--accent);">
+                        <input type="radio" name="input-method" value="text" checked onchange="switchInputMethod('text')"> 
+                        <span style="font-size: 15px;">📝 文字录入</span>
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 10px 20px; background: var(--bg-card); border-radius: 8px; border: 2px solid var(--border);">
+                        <input type="radio" name="input-method" value="image" onchange="switchInputMethod('image')"> 
+                        <span style="font-size: 15px;">🖼️ 图片上传</span>
+                    </label>
+                </div>
+                <p style="margin-top: 10px; font-size: 12px; color: var(--text-secondary);">
+                    💡 提示：选择文字录入可填写详细运踪信息；选择图片上传可直接粘贴铁路运踪截图。两种方式互斥，保存后如需切换需删除当前运踪重新录入。
+                </p>
+            </div>
+
+            <!-- 文字录入方式 -->
+            <div id="text-input-section">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">事件节点 *</label>
+                        <select class="form-select">
+                            <option>选择事件节点</option>
+                            <option>已提货</option>
+                            <option>已进仓</option>
+                            <option>报关中</option>
+                            <option>已放行</option>
+                            <option>已装柜</option>
+                            <option>已发运</option>
+                            <option>过境中</option>
+                            <option>已到达</option>
+                            <option>清关中</option>
+                            <option>已签收</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">事件时间 *</label>
+                        <input type="datetime-local" class="form-input">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">地点 *</label>
+                        <input type="text" class="form-input" placeholder="输入地点">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">预计到达时间</label>
+                        <input type="datetime-local" class="form-input">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">备注</label>
+                    <textarea class="form-input" rows="3" placeholder="输入备注信息..."></textarea>
+                </div>
+            </div>
+
+            <!-- 图片上传方式 -->
+            <div id="image-input-section" style="display: none;">
+                <div class="form-group">
+                    <label class="form-label">上传运踪图片 *</label>
+                    <div style="border: 2px dashed var(--border); border-radius: 12px; padding: 40px; text-align: center; background: var(--bg-dark);" ondragover="this.style.borderColor='var(--accent)'" ondragleave="this.style.borderColor='var(--border)'">
+                        <div style="font-size: 48px; margin-bottom: 15px;">📸</div>
+                        <p style="color: var(--text-secondary); margin-bottom: 10px;">点击上传或拖拽图片到此处</p>
+                        <p style="color: var(--text-secondary); font-size: 12px;">支持 JPG、PNG、GIF 格式，最大 10MB</p>
+                        <input type="file" id="tracking-image" accept="image/*" style="display: none;" onchange="previewImage(this)">
+                        <button type="button" class="btn btn-secondary" style="margin-top: 15px;" onclick="document.getElementById('tracking-image').click()">选择图片</button>
+                    </div>
+                </div>
+                
+                <div class="form-group" style="margin-top: 20px;">
+                    <label class="form-label">图片说明（可选）</label>
+                    <textarea class="form-input" rows="2" placeholder="添加图片说明文字..."></textarea>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('add-tracking-modal')">取消</button>
+                <button class="btn btn-primary">💾 保存</button>
+                <button class="btn btn-warning">💾 保存并发送</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 发送运踪模态框 -->
+    <div id="send-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">📤 发送运踪通知</div>
+                <button class="modal-close" onclick="closeModal('send-modal')">&times;</button>
+            </div>
+            
+            <div style="margin-bottom: 20px;">
+                <h4 style="font-size: 14px; margin-bottom: 10px; color: var(--text-secondary);">已选择订单</h4>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <span style="padding: 5px 12px; background: var(--bg-dark); border-radius: 15px; font-size: 13px;">SO2024001</span>
+                    <span style="padding: 5px 12px; background: var(--bg-dark); border-radius: 15px; font-size: 13px;">SO2024002</span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">发送方式</label>
+                <div style="display: flex; gap: 20px; flex-wrap: wrap;">
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                        <input type="radio" name="send-method" checked> 📧 邮件
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                        <input type="radio" name="send-method"> 💬 系统消息
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                        <input type="radio" name="send-method"> 📱 微信
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                        <input type="radio" name="send-method"> 📧 邮件 + 💬 系统消息
+                    </label>
+                </div>
+            </div>
+
+            <!-- 运踪类型标识（只读，由维护时确定） -->
+            <div style="margin-bottom: 20px; padding: 15px; background: var(--bg-dark); border-radius: 10px;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <span style="font-size: 14px; color: var(--text-secondary);">当前订单运踪类型：</span>
+                        <span id="current-tracking-type" style="margin-left: 10px; font-weight: 600; color: var(--accent);">📝 文字版</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <span style="font-size: 12px; color: var(--text-secondary);">（运踪类型在维护时已确定）</span>
+                        <button type="button" class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;" onclick="toggleTrackingTypeDemo()">🔄 切换示例</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">邮件模板</label>
+                <select class="form-select" id="email-template-select" disabled style="background: var(--bg-dark); cursor: not-allowed;">
+                    <option>中俄双语运踪模板</option>
+                </select>
+                <p style="margin-top: 5px; font-size: 12px; color: var(--text-secondary);">💡 系统将根据运踪类型自动匹配邮件格式</p>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">邮件主题</label>
+                <input type="text" class="form-input" id="email-subject-input" value="运踪 斯贝斯单号: SO202401001 柜号: HNKU6346199" readonly style="background: var(--bg-dark);">
+            </div>
+
+            <!-- 文字版邮件预览 -->
+            <div class="form-group" id="text-email-preview">
+                <label class="form-label">邮件预览（文字版）</label>
+                <div class="email-preview">
+                    <div class="email-header">
+                        <div class="email-subject">运踪 斯贝斯单号: SO202401001 柜号: HNKU6346199</div>
+                        <div class="email-meta">收件人: john@abc-trading.com | 发件人: tracking@logistics.com</div>
+                    </div>
+                    <div class="email-body">
+                        <p style="font-family: Arial, sans-serif; font-size: 14px;">Dear ALL</p>
+                        <p style="font-family: Arial, sans-serif; font-size: 14px;">今日份运踪请查收，距离目的站6,466KM~</p>
+                        <br>
+                        <table style="width: 100%; border-collapse: collapse; font-family: Arial, sans-serif; font-size: 13px;">
+                            <tr>
+                                <td colspan="7" style="padding: 10px 0;">
+                                    <table style="width: 100%;">
+                                        <tr>
+                                            <td style="font-size: 18px; font-weight: bold;">请查收运踪 Please check tracing.</td>
+                                            <td style="text-align: right;">
+                                                <span style="font-size: 14px;">更新日期</span>
+                                                <span style="font-size: 16px; font-weight: bold; margin-left: 10px;">2026/2/4</span>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </td>
+                            </tr>
+                        </table>
+                        <table style="width: 100%; border-collapse: collapse; font-family: Arial, sans-serif; font-size: 12px; margin-top: 10px;" border="1" cellpadding="8">
+                            <thead style="background-color: #f5f5f5;">
+                                <tr style="text-align: center; font-weight: bold;">
+                                    <td style="width: 12%; border: 1px solid #333;">
+                                        <div>№ контейнера</div>
+                                        <div>柜号</div>
+                                        <div>Container No.</div>
+                                    </td>
+                                    <td style="width: 15%; border: 1px solid #333;">
+                                        <div>Станция дислокации</div>
+                                        <div>当前位置</div>
+                                        <div>Location</div>
+                                    </td>
+                                    <td style="width: 18%; border: 1px solid #333;">
+                                        <div>Дата операции конт.</div>
+                                        <div>运踪报告时间</div>
+                                        <div>Report tracing Date</div>
+                                    </td>
+                                    <td style="width: 15%; border: 1px solid #333;">
+                                        <div>Станция назначения</div>
+                                        <div>目的站</div>
+                                        <div>Destination station</div>
+                                    </td>
+                                    <td style="width: 12%; border: 1px solid #333;">
+                                        <div>Номер вагона</div>
+                                        <div>车板号</div>
+                                        <div>Wagon No.</div>
+                                    </td>
+                                    <td style="width: 12%; border: 1px solid #333;">
+                                        <div>Ост. расстояние</div>
+                                        <div>距离 km</div>
+                                        <div>Remaining Distance</div>
+                                    </td>
+                                    <td style="width: 16%; border: 1px solid #333;">
+                                        <div>当前状态</div>
+                                        <div>Action</div>
+                                    </td>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr style="text-align: center;">
+                                    <td style="border: 1px solid #333; padding: 10px;">HNKU6346199</td>
+                                    <td style="border: 1px solid #333; padding: 10px;">ТАЛИЦА</td>
+                                    <td style="border: 1px solid #333; padding: 10px;">04.02.26 08:11</td>
+                                    <td style="border: 1px solid #333; padding: 10px;">СЕЛЯТИНО</td>
+                                    <td style="border: 1px solid #333; padding: 10px;">91987156</td>
+                                    <td style="border: 1px solid #333; padding: 10px;">6,466</td>
+                                    <td style="border: 1px solid #333; padding: 10px;">境外在途 Train on RU Railway</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <br>
+                        <p style="font-family: Arial, sans-serif; font-size: 12px; color: #666;">
+                            如有疑问，请联系我们的客服团队。<br>
+                            If you have any questions, please contact our customer service team.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 图片版邮件预览 -->
+            <div class="form-group" id="image-email-preview" style="display: none;">
+                <label class="form-label">邮件预览（图片版）</label>
+                <div class="email-preview">
+                    <div class="email-header">
+                        <div class="email-subject">运踪 斯贝斯单号: SO202401005 柜号: HNKU6363869</div>
+                        <div class="email-meta">收件人: customer@example.com | 发件人: tracking@logistics.com</div>
+                    </div>
+                    <div class="email-body">
+                        <p style="font-family: Arial, sans-serif; font-size: 14px;">Dear ALL</p>
+                        <p style="font-family: Arial, sans-serif; font-size: 14px;">今日份运踪请查收~</p>
+                        <br>
+                        <table style="width: 100%; border-collapse: collapse; font-family: Arial, sans-serif; font-size: 13px;">
+                            <tr>
+                                <td style="padding: 10px 0;">
+                                    <table style="width: 100%;">
+                                        <tr>
+                                            <td style="font-size: 18px; font-weight: bold;">请查收运踪 Please check tracing.</td>
+                                            <td style="text-align: right;">
+                                                <span style="font-size: 14px;">更新日期</span>
+                                                <span style="font-size: 16px; font-weight: bold; margin-left: 10px;">2026/2/4</span>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </td>
+                            </tr>
+                        </table>
+                        <div style="margin: 20px 0; padding: 15px; background: #f5f5f5; border: 1px solid #eee; border-radius: 8px;">
+                            <p style="font-family: Arial, sans-serif; font-size: 13px; color: #666; text-align: center;">🖼️ 图片版运踪已作为附件发送</p>
+                            <p style="font-family: Arial, sans-serif; font-size: 12px; color: #999; text-align: center; margin-top: 5px;">Container: HNKU6363869 | Wagon: 98687494 | Station: BYRKA | Date: 04.02.26</p>
+                        </div>
+                        <p style="font-family: Arial, sans-serif; font-size: 12px; color: #666;">
+                            如有疑问，请联系我们的客服团队。<br>
+                            If you have any questions, please contact our customer service team.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 运踪类型提示（根据订单类型动态显示） -->
+            <div id="tracking-type-notice" style="margin-top: 20px; padding: 15px; background: rgba(52, 152, 219, 0.1); border-radius: 10px; border-left: 4px solid var(--info);">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <span style="font-size: 20px;">📝</span>
+                    <div>
+                        <p style="font-size: 14px; font-weight: 600;">当前为文字版运踪</p>
+                        <p style="font-size: 12px; color: var(--text-secondary);">邮件将以表格形式展示运踪信息</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('send-modal')">取消</button>
+                <button class="btn btn-primary">📤 确认发送</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 运踪维护弹窗（只维护不发送） -->
+    <div id="maintain-tracking-modal" class="modal">
+        <div class="modal-content" style="max-width: 900px;">
+            <div class="modal-header">
+                <div class="modal-title">📝 运踪维护 - HNKU6346199</div>
+                <button class="modal-close" onclick="closeModal('maintain-tracking-modal')">&times;</button>
+            </div>
+
+            <!-- 柜子/订单基本信息（只读） -->
+            <div style="margin-bottom: 20px; padding: 15px; background: var(--bg-dark); border-radius: 10px;">
+                <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; font-size: 13px;">
+                    <div><span style="color: var(--text-secondary);">运营类型：</span><span class="tag tag-success">自拼</span></div>
+                    <div><span style="color: var(--text-secondary);">柜号：</span><strong>HNKU6346199</strong></div>
+                    <div><span style="color: var(--text-secondary);">目的站：</span>BELYI RAST</div>
+                    <div><span style="color: var(--text-secondary);">出发日期：</span>2026-02-13</div>
+                </div>
+            </div>
+
+            <!-- 现有运踪节点 - 已隐藏
+            <div style="margin-bottom: 20px;">
+                <h4 style="font-size: 14px; margin-bottom: 10px; color: var(--text-secondary);">已维护运踪节点</h4>
+                <div style="max-height: 200px; overflow-y: auto;">
+                    <div style="padding: 12px; margin-bottom: 10px; background: var(--bg-dark); border-radius: 8px; border-left: 3px solid var(--success);">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <span style="font-weight: 600;">🚂 已发运</span>
+                                <span class="tag tag-info" style="margin-left: 8px; font-size: 10px;">📝 文字版</span>
+                            </div>
+                            <span style="font-size: 12px; color: var(--text-secondary);">2026-02-13 08:00</span>
+                        </div>
+                        <div style="margin-top: 8px; font-size: 12px; color: var(--text-secondary);">
+                            西安站 | 8,000 km | CHINA
+                        </div>
+                    </div>
+                    <div style="padding: 12px; margin-bottom: 10px; background: var(--bg-dark); border-radius: 8px; border-left: 3px solid var(--success);">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <span style="font-weight: 600;">🔄 过境中</span>
+                                <span class="tag tag-pink" style="margin-left: 8px; font-size: 10px;">🖼️ 图片版</span>
+                            </div>
+                            <span style="font-size: 12px; color: var(--text-secondary);">2026-02-20 14:30</span>
+                        </div>
+                        <div style="margin-top: 8px; font-size: 12px; color: var(--text-secondary);">
+                            图片运踪已上传 | 阿拉山口
+                        </div>
+                    </div>
+                </div>
+            </div>
+            -->
+
+            <!-- 待保存运踪节点列表 -->
+            <div id="pending-nodes-container" style="margin-bottom: 20px; display: none;">
+                <h4 style="font-size: 14px; margin-bottom: 10px; color: var(--warning);">📋 待保存运踪节点</h4>
+                <div id="pending-nodes-list" style="max-height: 150px; overflow-y: auto;">
+                    <!-- 动态添加的节点会显示在这里 -->
+                </div>
+            </div>
+
+            <!-- 添加新节点 -->
+            <div style="border-top: 1px solid var(--border); padding-top: 20px;">
+                <h4 style="font-size: 14px; margin-bottom: 15px; color: var(--accent);">➕ 添加新运踪节点</h4>
+                
+                <!-- 录入方式选择 -->
+                <div style="margin-bottom: 20px;">
+                    <label style="font-size: 13px; color: var(--text-secondary); margin-bottom: 8px; display: block;">选择录入方式：</label>
+                    <div style="display: flex; gap: 15px;">
+                        <label id="maintain-text-label" style="display: flex; align-items: center; gap: 6px; cursor: pointer; padding: 8px 15px; background: var(--bg-dark); border-radius: 6px; border: 2px solid var(--border);">
+                            <input type="radio" name="maintain-method" value="text" onchange="switchMaintainMethod('text')"> 📝 文字录入
+                        </label>
+                        <label id="maintain-image-label" style="display: flex; align-items: center; gap: 6px; cursor: pointer; padding: 8px 15px; background: var(--bg-dark); border-radius: 6px; border: 2px solid var(--accent);">
+                            <input type="radio" name="maintain-method" value="image" checked onchange="switchMaintainMethod('image')"> 🖼️ 图片上传
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 文字录入表单 -->
+                <div id="maintain-text-form" style="display: none;">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">运踪节点 *</label>
+                            <select id="maintain-node" class="form-select">
+                                <option>选择节点</option>
+                                <option>已提货</option>
+                                <option>已进仓</option>
+                                <option>报关中</option>
+                                <option>已放行</option>
+                                <option>已装柜</option>
+                                <option>已发运</option>
+                                <option>过境中</option>
+                                <option>运输中</option>
+                                <option>已到达</option>
+                                <option>清关中</option>
+                                <option>已签收</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">事件时间 *</label>
+                            <input type="datetime-local" id="maintain-time" class="form-input">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">位置站点 *</label>
+                            <input type="text" id="maintain-location" class="form-input" placeholder="输入站点">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">距离(km)</label>
+                            <input type="number" id="maintain-distance" class="form-input" placeholder="输入距离">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">所在国家</label>
+                            <select id="maintain-country" class="form-select">
+                                <option>CHINA</option>
+                                <option>KAZAKHSTAN</option>
+                                <option>RUSSIA</option>
+                                <option>BELARUS</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">备注</label>
+                            <input type="text" id="maintain-remark" class="form-input" placeholder="可选">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 图片上传表单 -->
+                <div id="maintain-image-form">
+                    <div class="form-group">
+                        <label class="form-label">上传运踪截图 *</label>
+                        <div style="border: 2px dashed var(--border); border-radius: 8px; padding: 30px; text-align: center; cursor: pointer;" onclick="document.getElementById('maintain-tracking-image').click()">
+                            <input type="file" id="maintain-tracking-image" accept="image/*" style="display: none;" onchange="previewMaintainImage(this)">
+                            <div style="font-size: 40px; margin-bottom: 10px;">📷</div>
+                            <div style="color: var(--text-secondary); font-size: 14px;">点击上传或拖拽图片到此处</div>
+                            <div style="color: var(--text-secondary); font-size: 12px; margin-top: 5px;">支持 JPG、PNG 格式</div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- 添加到待保存列表按钮 -->
+                <div style="margin-top: 15px; text-align: center;">
+                    <button class="btn btn-secondary" onclick="addToPendingNodes()" style="background: var(--info);">➕ 添加到待保存列表</button>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('maintain-tracking-modal')">取消</button>
+                <button class="btn btn-primary" onclick="saveAllNodes()">💾 保存全部运踪</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 运踪发送弹窗（只发送不编辑） -->
+    <div id="send-tracking-modal" class="modal">
+        <div class="modal-content" style="max-width: 900px;">
+            <div class="modal-header">
+                <div class="modal-title">📤 运踪发送 - HNKU6346199</div>
+                <button class="modal-close" onclick="closeModal('send-tracking-modal')">&times;</button>
+            </div>
+
+            <!-- 柜子基本信息（只读） -->
+            <div style="margin-bottom: 20px; padding: 15px; background: var(--bg-dark); border-radius: 10px;">
+                <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; font-size: 13px;">
+                    <div><span style="color: var(--text-secondary);">柜号：</span><strong>HNKU6346199</strong></div>
+                    <div><span style="color: var(--text-secondary);">车皮号：</span>91987156</div>
+                    <div><span style="color: var(--text-secondary);">目的站：</span>BELYI RAST</div>
+                    <div><span style="color: var(--text-secondary);">关联订单：</span>15单</div>
+                </div>
+            </div>
+
+            <!-- 选择要发送的运踪节点 -->
+            <div style="margin-bottom: 20px;">
+                <h4 style="font-size: 14px; margin-bottom: 10px; color: var(--text-secondary);">选择要发送的运踪节点</h4>
+                <div style="max-height: 200px; overflow-y: auto;">
+                    <label style="display: flex; align-items: center; padding: 12px; margin-bottom: 8px; background: var(--bg-dark); border-radius: 8px; cursor: pointer;">
+                        <input type="checkbox" style="margin-right: 12px;">
+                        <div style="flex: 1;">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <span style="font-weight: 600;">🚂 运输中</span>
+                                    <span class="tag tag-info" style="margin-left: 8px; font-size: 10px;">📝 文字版</span>
+                                    <span class="tag tag-warning" style="margin-left: 8px; font-size: 10px;">未发送</span>
+                                </div>
+                                <span style="font-size: 12px; color: var(--text-secondary);">2026-02-28 10:00</span>
+                            </div>
+                            <div style="margin-top: 6px; font-size: 12px; color: var(--text-secondary);">
+                                BYRKA | 6,466 km | RUSSIA
+                            </div>
+                        </div>
+                    </label>
+                    <label style="display: flex; align-items: center; padding: 12px; margin-bottom: 8px; background: var(--bg-dark); border-radius: 8px; cursor: pointer; opacity: 0.6;">
+                        <input type="checkbox" checked disabled style="margin-right: 12px;">
+                        <div style="flex: 1;">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <span style="font-weight: 600;">🔄 过境中</span>
+                                    <span class="tag tag-pink" style="margin-left: 8px; font-size: 10px;">🖼️ 图片版</span>
+                                    <span class="tag tag-success" style="margin-left: 8px; font-size: 10px;">已发送</span>
+                                </div>
+                                <span style="font-size: 12px; color: var(--text-secondary);">2026-02-20 14:30</span>
+                            </div>
+                            <div style="margin-top: 6px; font-size: 12px; color: var(--text-secondary);">
+                                阿拉山口 | 7,200 km | KAZAKHSTAN
+                            </div>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <!-- 发送设置 -->
+            <div style="border-top: 1px solid var(--border); padding-top: 20px;">
+                <h4 style="font-size: 14px; margin-bottom: 15px; color: var(--accent);">📧 发送设置</h4>
+                
+                <div class="form-group">
+                    <label class="form-label">发送方式</label>
+                    <div style="display: flex; gap: 20px; flex-wrap: wrap;">
+                        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                            <input type="radio" name="send-tracking-method" checked> 📧 邮件
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                            <input type="radio" name="send-tracking-method"> 💬 系统消息
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                            <input type="radio" name="send-tracking-method"> 📧 邮件 + 💬 系统消息
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">邮件主题（自动生成）</label>
+                    <input type="text" class="form-input" value="运踪 柜号: HNKU6346199 节点: 运输中" readonly style="background: var(--bg-dark);">
+                </div>
+
+                <!-- 邮件预览 -->
+                <div class="form-group">
+                    <label class="form-label">邮件预览</label>
+                    <div class="email-preview">
+                        <div class="email-header">
+                            <div class="email-subject">运踪 柜号: HNKU6346199 节点: 运输中</div>
+                            <div class="email-meta">收件人: 15个关联订单客户 | 发件人: tracking@logistics.com</div>
+                        </div>
+                        <div class="email-body">
+                            <p style="font-family: Arial, sans-serif; font-size: 14px;">Dear ALL</p>
+                            <p style="font-family: Arial, sans-serif; font-size: 14px;">今日份运踪请查收，距离目的站6,466KM~</p>
+                            <br>
+                            <table style="width: 100%; border-collapse: collapse; font-family: Arial, sans-serif; font-size: 13px;">
+                                <tr>
+                                    <td colspan="7" style="padding: 10px 0;">
+                                        <table style="width: 100%;">
+                                            <tr>
+                                                <td style="font-size: 18px; font-weight: bold;">请查收运踪 Please check tracing.</td>
+                                                <td style="text-align: right;">
+                                                    <span style="font-size: 14px;">更新日期</span>
+                                                    <span style="font-size: 16px; font-weight: bold; margin-left: 10px;">2026/2/28</span>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                </tr>
+                            </table>
+                            <table style="width: 100%; border-collapse: collapse; font-family: Arial, sans-serif; font-size: 12px; margin-top: 10px;" border="1" cellpadding="8">
+                                <thead style="background-color: #f5f5f5;">
+                                    <tr style="text-align: center; font-weight: bold;">
+                                        <td style="border: 1px solid #333;">柜号<br>Container</td>
+                                        <td style="border: 1px solid #333;">车皮号<br>Wagon №</td>
+                                        <td style="border: 1px solid #333;">节点<br>Node</td>
+                                        <td style="border: 1px solid #333;">位置<br>Location</td>
+                                        <td style="border: 1px solid #333;">距离(km)<br>Distance</td>
+                                        <td style="border: 1px solid #333;">国家<br>Country</td>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr style="text-align: center;">
+                                        <td style="border: 1px solid #333;">HNKU6346199</td>
+                                        <td style="border: 1px solid #333;">91987156</td>
+                                        <td style="border: 1px solid #333;">运输中</td>
+                                        <td style="border: 1px solid #333;">BYRKA</td>
+                                        <td style="border: 1px solid #333;">6,466</td>
+                                        <td style="border: 1px solid #333;">RUSSIA</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('send-tracking-modal')">取消</button>
+                <button class="btn btn-primary">📤 确认发送</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 批量发送模态框 -->
+    <div id="batch-send-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">📤 批量发送确认</div>
+                <button class="modal-close" onclick="closeModal('batch-send-modal')">&times;</button>
+            </div>
+            
+            <div style="padding: 20px; background: var(--bg-dark); border-radius: 10px; margin-bottom: 20px;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                    <span>发送订单数:</span>
+                    <strong style="color: var(--accent);">2</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                    <span>发送方式:</span>
+                    <strong>📧 邮件</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                    <span>使用模板:</span>
+                    <strong>运踪更新通知模板</strong>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">
+                    <input type="checkbox" checked> 同时发送系统消息通知
+                </label>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">
+                    <input type="checkbox"> 仅发送给未通知过的客户
+                </label>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('batch-send-modal')">取消</button>
+                <button class="btn btn-primary">📤 确认批量发送</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 发送记录弹窗 -->
+    <div id="send-record-modal" class="modal">
+        <div class="modal-content" style="max-width: 1000px;">
+            <div class="modal-header">
+                <div class="modal-title">📜 发送记录 - HNKU6346199</div>
+                <button class="modal-close" onclick="closeModal('send-record-modal')">&times;</button>
+            </div>
+
+            <!-- 柜子基本信息 -->
+            <div style="margin-bottom: 20px; padding: 15px; background: var(--bg-dark); border-radius: 10px;">
+                <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; font-size: 13px;">
+                    <div><span style="color: var(--text-secondary);">柜号：</span><strong>HNKU6346199</strong></div>
+                    <div><span style="color: var(--text-secondary);">车皮号：</span>91987156</div>
+                    <div><span style="color: var(--text-secondary);">目的站：</span>BELYI RAST</div>
+                    <div><span style="color: var(--text-secondary);">关联订单：</span>15单</div>
+                </div>
+            </div>
+
+            <!-- 发送记录列表 -->
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>发送时间</th>
+                            <th>运踪节点</th>
+                            <th>运踪类型</th>
+                            <th>位置站点</th>
+                            <th>发送方式</th>
+                            <th>接收客户数</th>
+                            <th>状态</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>2026-02-28 10:05</td>
+                            <td>运输中</td>
+                            <td><span class="tag tag-info">📝 文字版</span></td>
+                            <td>BYRKA</td>
+                            <td>📧 邮件</td>
+                            <td>15</td>
+                            <td><span class="tag tag-success">成功</span></td>
+                            <td><button class="action-btn" onclick="openModal('send-tracking-modal')">📤 再次发送</button></td>
+                        </tr>
+                        <tr>
+                            <td>2026-02-20 15:00</td>
+                            <td>过境中</td>
+                            <td><span class="tag tag-pink">🖼️ 图片版</span></td>
+                            <td>阿拉山口</td>
+                            <td>📧 邮件</td>
+                            <td>15</td>
+                            <td><span class="tag tag-success">成功</span></td>
+                            <td><button class="action-btn" onclick="openModal('send-tracking-modal')">📤 再次发送</button></td>
+                        </tr>
+                        <tr>
+                            <td>2026-02-13 08:30</td>
+                            <td>已发运</td>
+                            <td><span class="tag tag-info">📝 文字版</span></td>
+                            <td>西安站</td>
+                            <td>📧 邮件</td>
+                            <td>15</td>
+                            <td><span class="tag tag-success">成功</span></td>
+                            <td><button class="action-btn" onclick="openModal('send-tracking-modal')">📤 再次发送</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('send-record-modal')">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 添加订单弹窗 -->
+    <div id="add-order-modal" class="modal">
+        <div class="modal-content" style="max-width: 700px;">
+            <div class="modal-header">
+                <div class="modal-title">➕ 添加订单</div>
+                <button class="modal-close" onclick="closeModal('add-order-modal')">&times;</button>
+            </div>
+
+            <!-- 运营类型 -->
+            <div style="margin-bottom: 20px; padding: 15px; background: var(--bg-dark); border-radius: 10px;">
+                <div style="font-size: 13px;">
+                    <span style="color: var(--text-secondary);">订单类型：</span><span class="tag tag-success">自拼</span>
+                </div>
+            </div>
+
+            <!-- 已添加订单列表 -->
+            <div style="margin-bottom: 20px;">
+                <h4 style="font-size: 14px; margin-bottom: 10px; color: var(--text-secondary);">已添加的订单：</h4>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>订单号</th>
+                                <th>客户</th>
+                                <th>件数</th>
+                                <th>重量(KG)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>SO202401015</strong></td>
+                                <td>GHI Logistics</td>
+                                <td>70件</td>
+                                <td>3,200</td>
+                            </tr>
+                            <tr>
+                                <td><strong>SO202401016</strong></td>
+                                <td>JKL Trading</td>
+                                <td>45件</td>
+                                <td>2,100</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 添加新订单 -->
+            <div style="border-top: 1px solid var(--border); padding-top: 20px;">
+                <h4 style="font-size: 14px; margin-bottom: 15px; color: var(--accent);">➕ 添加新订单</h4>
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label class="form-label">订单号 *</label>
+                    <input type="text" class="form-input" placeholder="请输入订单号，如：SO202401020">
+                </div>
+
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label class="form-label">客户名称 *</label>
+                    <input type="text" class="form-input" placeholder="请输入客户名称">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">件数</label>
+                        <input type="number" class="form-input" placeholder="件数">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">重量(KG)</label>
+                        <input type="number" class="form-input" placeholder="重量">
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('add-order-modal')">关闭</button>
+                <button class="btn btn-primary">➕ 确认添加</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 移除订单弹窗 -->
+    <div id="remove-order-modal" class="modal">
+        <div class="modal-content" style="max-width: 700px;">
+            <div class="modal-header">
+                <div class="modal-title">➖ 移除订单</div>
+                <button class="modal-close" onclick="closeModal('remove-order-modal')">&times;</button>
+            </div>
+
+            <!-- 运营类型 -->
+            <div style="margin-bottom: 20px; padding: 15px; background: var(--bg-dark); border-radius: 10px;">
+                <div style="font-size: 13px;">
+                    <span style="color: var(--text-secondary);">订单类型：</span><span class="tag tag-success">自拼</span>
+                </div>
+            </div>
+
+            <!-- 已添加订单列表 -->
+            <div style="margin-bottom: 20px;">
+                <h4 style="font-size: 14px; margin-bottom: 10px; color: var(--text-secondary);">已添加的订单（勾选要删除的订单）：</h4>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 40px;"><input type="checkbox" class="checkbox"></th>
+                                <th>订单号</th>
+                                <th>客户</th>
+                                <th>件数</th>
+                                <th>重量(KG)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><input type="checkbox" class="checkbox"></td>
+                                <td><strong>SO202401015</strong></td>
+                                <td>GHI Logistics</td>
+                                <td>70件</td>
+                                <td>3,200</td>
+                            </tr>
+                            <tr>
+                                <td><input type="checkbox" class="checkbox"></td>
+                                <td><strong>SO202401016</strong></td>
+                                <td>JKL Trading</td>
+                                <td>45件</td>
+                                <td>2,100</td>
+                            </tr>
+                            <tr>
+                                <td><input type="checkbox" class="checkbox"></td>
+                                <td><strong>SO202401017</strong></td>
+                                <td>MNO Corp</td>
+                                <td>30件</td>
+                                <td>1,500</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('remove-order-modal')">关闭</button>
+                <button class="btn btn-danger" style="background: var(--danger);">➖ 确认删除选中订单</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 待保存的运踪节点列表
+        let pendingNodes = [];
+
+        // 切换维护弹窗的录入方式
+        function switchMaintainMethod(method) {
+            const textLabel = document.getElementById('maintain-text-label');
+            const imageLabel = document.getElementById('maintain-image-label');
+            const textForm = document.getElementById('maintain-text-form');
+            const imageForm = document.getElementById('maintain-image-form');
+            
+            if (method === 'text') {
+                textLabel.style.borderColor = 'var(--accent)';
+                imageLabel.style.borderColor = 'var(--border)';
+                textForm.style.display = 'block';
+                imageForm.style.display = 'none';
+            } else {
+                textLabel.style.borderColor = 'var(--border)';
+                imageLabel.style.borderColor = 'var(--accent)';
+                textForm.style.display = 'none';
+                imageForm.style.display = 'block';
+            }
+        }
+
+        // 预览维护弹窗上传的图片（预览已隐藏）
+        function previewMaintainImage(input) {
+            // 图片预览功能已禁用，仅保存文件引用
+            if (input.files && input.files[0]) {
+                // 可以在这里添加文件验证逻辑
+                console.log('图片已选择:', input.files[0].name);
+            }
+        }
+
+        // 移除维护弹窗的图片
+        function removeMaintainImage() {
+            document.getElementById('maintain-tracking-image').value = '';
+        }
+
+        // 添加节点到待保存列表
+        function addToPendingNodes() {
+            const isTextMode = document.querySelector('input[name="maintain-method"]:checked').value === 'text';
+            
+            let node = {
+                id: Date.now(),
+                type: isTextMode ? 'text' : 'image',
+                nodeName: '',
+                time: '',
+                location: '',
+                distance: '',
+                country: '',
+                remark: ''
+            };
+            
+            if (isTextMode) {
+                node.nodeName = document.getElementById('maintain-node').value;
+                node.time = document.getElementById('maintain-time').value;
+                node.location = document.getElementById('maintain-location').value;
+                node.distance = document.getElementById('maintain-distance').value;
+                node.country = document.getElementById('maintain-country').value;
+                node.remark = document.getElementById('maintain-remark').value;
+                
+                if (node.nodeName === '选择节点' || !node.time || !node.location) {
+                    alert('请填写必填项：运踪节点、事件时间、位置站点');
+                    return;
+                }
+            } else {
+                node.nodeName = document.getElementById('maintain-image-node').value;
+                node.time = document.getElementById('maintain-image-time').value;
+                const imageFile = document.getElementById('maintain-tracking-image').files[0];
+                
+                if (node.nodeName === '选择节点' || !node.time || !imageFile) {
+                    alert('请填写必填项：运踪节点、事件时间、上传图片');
+                    return;
+                }
+                
+                node.imageName = imageFile.name;
+            }
+            
+            pendingNodes.push(node);
+            renderPendingNodes();
+            clearMaintainForm();
+        }
+
+        // 渲染待保存节点列表
+        function renderPendingNodes() {
+            const container = document.getElementById('pending-nodes-container');
+            const list = document.getElementById('pending-nodes-list');
+            
+            if (pendingNodes.length === 0) {
+                container.style.display = 'none';
+                return;
+            }
+            
+            container.style.display = 'block';
+            list.innerHTML = pendingNodes.map((node, index) => `
+                <div style="padding: 12px; margin-bottom: 8px; background: var(--bg-dark); border-radius: 8px; border-left: 3px solid var(--warning); display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <span style="font-weight: 600;">${getNodeIcon(node.nodeName)} ${node.nodeName}</span>
+                            <span class="tag ${node.type === 'text' ? 'tag-info' : 'tag-pink'}" style="font-size: 10px;">${node.type === 'text' ? '📝 文字版' : '🖼️ 图片版'}</span>
+                        </div>
+                        <div style="margin-top: 6px; font-size: 12px; color: var(--text-secondary);">
+                            ${node.time} | ${node.location || node.imageName} ${node.distance ? '| ' + node.distance + ' km' : ''} ${node.country ? '| ' + node.country : ''}
+                        </div>
+                    </div>
+                    <button onclick="removePendingNode(${index})" style="background: var(--danger); color: white; border: none; border-radius: 4px; padding: 4px 8px; cursor: pointer; font-size: 12px;">删除</button>
+                </div>
+            `).join('');
+        }
+
+        // 获取节点图标
+        function getNodeIcon(nodeName) {
+            const icons = {
+                '已提货': '📦',
+                '已进仓': '🏭',
+                '报关中': '📋',
+                '已放行': '✅',
+                '已装柜': '📦',
+                '已发运': '🚂',
+                '过境中': '🔄',
+                '运输中': '🚂',
+                '已到达': '📍',
+                '清关中': '📋',
+                '已签收': '✅'
+            };
+            return icons[nodeName] || '📍';
+        }
+
+        // 从待保存列表移除节点
+        function removePendingNode(index) {
+            pendingNodes.splice(index, 1);
+            renderPendingNodes();
+        }
+
+        // 清空维护表单
+        function clearMaintainForm() {
+            document.getElementById('maintain-node').value = '选择节点';
+            document.getElementById('maintain-time').value = '';
+            document.getElementById('maintain-location').value = '';
+            document.getElementById('maintain-distance').value = '';
+            document.getElementById('maintain-country').value = 'CHINA';
+            document.getElementById('maintain-remark').value = '';
+            document.getElementById('maintain-image-node').value = '选择节点';
+            document.getElementById('maintain-image-time').value = '';
+            removeMaintainImage();
+        }
+
+        // 保存全部运踪
+        function saveAllNodes() {
+            if (pendingNodes.length === 0) {
+                alert('请先添加运踪节点到待保存列表');
+                return;
+            }
+            
+            // 这里执行实际的保存操作
+            alert(`成功保存 ${pendingNodes.length} 个运踪节点！`);
+            pendingNodes = [];
+            renderPendingNodes();
+            closeModal('maintain-tracking-modal');
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            document.querySelectorAll('.tab').forEach(t => {
+                t.classList.remove('active');
+            });
+            
+            if (tab === 'self') {
+                document.getElementById('self-section').classList.add('active');
+            } else if (tab === 'merge') {
+                document.getElementById('merge-section').classList.add('active');
+            }
+            
+            event.currentTarget.classList.add('active');
+        }
+
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        // 切换录入方式
+        function switchInputMethod(method) {
+            const textSection = document.getElementById('text-input-section');
+            const imageSection = document.getElementById('image-input-section');
+            const radioLabels = document.querySelectorAll('input[name="input-method"]');
+            
+            radioLabels.forEach(radio => {
+                const label = radio.closest('label');
+                if (radio.value === method) {
+                    label.style.borderColor = 'var(--accent)';
+                } else {
+                    label.style.borderColor = 'var(--border)';
+                }
+            });
+            
+            if (method === 'text') {
+                textSection.style.display = 'block';
+                imageSection.style.display = 'none';
+            } else {
+                textSection.style.display = 'none';
+                imageSection.style.display = 'block';
+            }
+        }
+
+        // 根据运踪类型自动设置邮件预览（文字版/图片版）
+        // 运踪类型在维护时已确定，发送时自动匹配
+        function setEmailPreviewByTrackingType(type) {
+            const textPreview = document.getElementById('text-email-preview');
+            const imagePreview = document.getElementById('image-email-preview');
+            const textNotice = document.getElementById('tracking-type-notice');
+            const subjectInput = document.getElementById('email-subject-input');
+            const typeLabel = document.getElementById('current-tracking-type');
+            
+            if (type === 'image') {
+                // 图片版运踪
+                textPreview.style.display = 'none';
+                imagePreview.style.display = 'block';
+                textNotice.style.display = 'none';
+                subjectInput.value = '运踪 斯贝斯单号: SO202401005 柜号: HNKU6363869';
+                if (typeLabel) typeLabel.innerHTML = '🖼️ 图片版';
+            } else {
+                // 文字版运踪（默认）
+                textPreview.style.display = 'block';
+                imagePreview.style.display = 'none';
+                textNotice.style.display = 'block';
+                subjectInput.value = '运踪 斯贝斯单号: SO202401001 柜号: HNKU6346199';
+                if (typeLabel) typeLabel.innerHTML = '📝 文字版';
+            }
+        }
+
+        // 切换运踪类型示例（仅用于演示）
+        let currentDemoType = 'text';
+        function toggleTrackingTypeDemo() {
+            currentDemoType = currentDemoType === 'text' ? 'image' : 'text';
+            setEmailPreviewByTrackingType(currentDemoType);
+        }
+
+        // 预览上传的图片（预览功能已禁用）
+        function previewImage(input) {
+            // 图片预览已隐藏，仅记录文件选择
+            if (input.files && input.files[0]) {
+                console.log('图片已选择:', input.files[0].name);
+            }
+        }
+
+        // 移除图片
+        function removeImage() {
+            document.getElementById('tracking-image').value = '';
+        }
+
+        // 点击模态框外部关闭
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    this.classList.remove('active');
+                }
+            });
+        });
+
+        // 拖拽上传功能
+        document.addEventListener('DOMContentLoaded', function() {
+            const dropZone = document.querySelector('#image-input-section .form-group div');
+            if (dropZone) {
+                dropZone.addEventListener('drop', function(e) {
+                    e.preventDefault();
+                    this.style.borderColor = 'var(--border)';
+                    
+                    const files = e.dataTransfer.files;
+                    if (files.length > 0) {
+                        const fileInput = document.getElementById('tracking-image');
+                        fileInput.files = files;
+                        previewImage(fileInput);
+                    }
+                });
+
+                dropZone.addEventListener('dragover', function(e) {
+                    e.preventDefault();
+                    this.style.borderColor = 'var(--accent)';
+                });
+
+                dropZone.addEventListener('dragleave', function(e) {
+                    e.preventDefault();
+                    this.style.borderColor = 'var(--border)';
+                });
+            }
+        });
+    </script>
+</body>
+</html>
